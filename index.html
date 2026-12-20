@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+</head>
+<body>
+<title>Slap Kiss Hug</title>
+<meta name="claude:search" content="A browser stress-relief toy where you pick an illustrated person (boss, friend, girlfriend, boyfriend, politician, actress, actor, policeman, teacher, telemarketer) and slap, kiss or hug them. Hands and arms animate, with synthesized slap, smooch and voice reaction sounds. Dark indigo stage with coral, pink and mint buttons. Also called a tap toy.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Nunito:wght@600;800;900&display=swap">
+<style>
+/* Layout: one-screen toy. A big character stands centre stage on a glow that changes colour with each move; the picker and three chunky 3-D buttons sit underneath. */
+:root {
+  --bg: #1b1540;
+  --bg-2: #2e2569;
+  --ink: #1d1436;
+  --paper: #fff6ee;
+  --muted: #b4abe3;
+  --slap: #ff7a52;  --slap-d: #b9461f;
+  --kiss: #ff5fa8;  --kiss-d: #a82a6c;
+  --hug:  #5fe0b5;  --hug-d:  #238a6a;
+  --sun: #ffd25e;
+  --hskin: #f2c6a0;
+  --hshade: #d59b74;
+  --cuff: #fff6ee;
+  --sleeve: #7b6cf6;
+  --font-display: 'Bagel Fat One', 'Arial Rounded MT Bold', 'Trebuchet MS', system-ui, sans-serif;
+  --font-body: 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { height: 100%; }
+body {
+  height: 100%; margin: 0;
+  background-color: var(--bg);
+  background-image: radial-gradient(120% 70% at 50% 0%, var(--bg-2), transparent 70%);
+  color: var(--paper); font-family: var(--font-body); font-size: 16px;
+  overflow-x: hidden; overflow-y: auto; -webkit-user-select: none; user-select: none;
+}
+button { font: inherit; color: inherit; }
+.app {
+  height: 100%; min-height: 560px; display: flex; flex-direction: column; gap: 8px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 12px; max-width: 760px; margin-inline: auto;
+}
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+h1 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(1.55rem, 6vw, 2.3rem); line-height: 1.05; }
+.w-slap { color: var(--slap); } .w-kiss { color: var(--kiss); } .w-hug { color: var(--hug); }
+.sub { margin: 2px 0 0; color: var(--muted); font-weight: 700; font-size: .92rem; }
+.icon-btn {
+  flex: none; width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgba(255,246,238,.22);
+  background: rgba(255,255,255,.06); color: var(--paper); cursor: pointer; display: grid; place-items: center;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.icon-btn:hover { background: rgba(255,255,255,.12); }
+.icon-btn svg { width: 24px; height: 24px; }
+.icon-btn .off-ico { display: none; }
+.icon-btn[aria-pressed="true"] .on-ico { display: none; }
+.icon-btn[aria-pressed="true"] .off-ico { display: block; }
+
+.stage { position: relative; flex: 1; min-height: 230px; container-type: size; display: grid; place-items: center; overflow: hidden; }
+.glow {
+  position: absolute; left: 50%; top: 52%; width: min(100cqw, 100cqh * 1.05); aspect-ratio: 1;
+  transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(141,124,255,.42), transparent);
+  transition: background .35s ease;
+}
+.stage[data-mood="slap"] .glow { background: radial-gradient(closest-side, rgba(255,122,82,.5), transparent); }
+.stage[data-mood="kiss"] .glow { background: radial-gradient(closest-side, rgba(255,95,168,.5), transparent); }
+.stage[data-mood="hug"] .glow { background: radial-gradient(closest-side, rgba(95,224,181,.45), transparent); }
+.amb { position: absolute; inset: 0; pointer-events: none; }
+.amb i { position: absolute; border-radius: 50%; background: rgba(255,255,255,.06); animation: drift 12s ease-in-out infinite alternate; }
+@keyframes drift { to { transform: translate(14px, -26px) scale(1.12); } }
+
+.art {
+  position: relative; cursor: pointer; width: min(100cqw, calc(100cqh * .882)); aspect-ratio: 300 / 340;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.avatar-slot, .avatar { display: block; width: 100%; height: 100%; }
+.avatar { overflow: visible; }
+.fx { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.fxg { opacity: 0; }
+.particles { position: absolute; inset: 0; pointer-events: none; }
+.p { position: absolute; pointer-events: none; will-change: transform, opacity; }
+.p svg { display: block; width: 100%; height: 100%; }
+
+.bubble {
+  position: absolute; right: 0; top: 2%; max-width: 62%; z-index: 3; pointer-events: none;
+  background: var(--paper); color: var(--ink); font-weight: 800; font-size: clamp(.85rem, 3.4cqw, 1.1rem); line-height: 1.2;
+  padding: 8px 14px; border-radius: 18px; border: 3px solid var(--ink);
+}
+.bubble::after {
+  content: ""; position: absolute; left: 18px; bottom: -13px; width: 16px; height: 16px;
+  background: var(--paper); border-right: 3px solid var(--ink); border-bottom: 3px solid var(--ink);
+  transform: rotate(45deg) skew(8deg, 8deg); border-bottom-right-radius: 4px;
+}
+.word {
+  position: absolute; left: 50%; top: 30%; opacity: 0; z-index: 4; pointer-events: none; white-space: nowrap;
+  font-family: var(--font-display); font-size: clamp(2.2rem, 13cqw, 4.4rem); color: var(--sun); line-height: 1;
+  text-shadow: 0 5px 0 var(--ink), 4px 4px 0 var(--ink), -4px 4px 0 var(--ink), 4px -4px 0 var(--ink), -4px -4px 0 var(--ink), 0 -4px 0 var(--ink), 5px 0 0 var(--ink), -5px 0 0 var(--ink);
+}
+.combo {
+  position: absolute; left: 0; top: 4px; z-index: 5; pointer-events: none;
+  font-family: var(--font-display); font-size: clamp(1.2rem, 5cqw, 1.7rem); line-height: 1;
+  padding: 6px 14px 7px; border-radius: 999px; color: var(--ink); background: var(--sun); transform: rotate(-3deg);
+  box-shadow: 0 4px 0 rgba(0,0,0,.28);
+}
+.combo[data-k="slap"] { background: var(--slap); }
+.combo[data-k="kiss"] { background: var(--kiss); }
+.combo[data-k="hug"] { background: var(--hug); }
+
+.avatar .bob { transform-origin: 150px 340px; animation: bob 3.6s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-3px) scale(1.008, 1.012); } }
+.avatar .whole { transform-origin: 150px 340px; }
+.avatar .sway { transform-origin: 150px 300px; }
+.avatar .head { transform-origin: 150px 250px; }
+.avatar .blink { transform-box: fill-box; transform-origin: center; animation: blink 5s infinite; }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+.avatar .m { display: none; }
+.avatar[data-mood="idle"] .m[data-for="idle"], .avatar[data-mood="slap"] .m[data-for="slap"],
+.avatar[data-mood="kiss"] .m[data-for="kiss"], .avatar[data-mood="hug"] .m[data-for="hug"] { display: inline; }
+.avatar .cheek { opacity: .35; transition: opacity .25s; }
+.avatar[data-mood="kiss"] .cheek, .avatar[data-mood="hug"] .cheek { opacity: .85; }
+.avatar[data-mood="slap"] .cheek { opacity: .15; }
+.avatar .mark, .avatar .kmark { opacity: 0; }
+
+.arm-o { fill: none; stroke: #2a1d4d; stroke-width: 56; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+.arm-s { fill: none; stroke: var(--sleeve); stroke-width: 46; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+.hh { opacity: 0; }
+
+.picker { position: relative; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding: 6px 2px 4px; }
+.picker::-webkit-scrollbar { display: none; }
+.picker-row { display: flex; gap: 6px; width: max-content; margin-inline: auto; }
+.chip {
+  scroll-snap-align: center; flex: none; display: grid; justify-items: center; gap: 3px;
+  background: none; border: 0; padding: 0; cursor: pointer; width: 72px;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.chip-face {
+  width: 56px; height: 56px; border-radius: 50%; display: block; overflow: hidden;
+  background: rgba(255,255,255,.1); border: 3px solid transparent; transition: transform .15s, background .15s, border-color .15s;
+}
+.chip-face svg { display: block; width: 100%; height: 100%; }
+.chip .bob, .chip .blink { animation: none; }
+.chip-name { font-weight: 800; font-size: .74rem; color: var(--muted); white-space: nowrap; }
+.chip:hover .chip-face { background: rgba(255,255,255,.18); }
+.chip.on .chip-face { border-color: var(--sun); background: rgba(255,210,94,.18); transform: translateY(-3px) scale(1.07); }
+.chip.on .chip-name { color: var(--sun); }
+.chip:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; border-radius: 14px; }
+
+.actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding-bottom: 6px; }
+.act {
+  appearance: none; border: 0; cursor: pointer; color: var(--ink); background: var(--c);
+  border-radius: 22px; padding: 10px 8px 9px; display: grid; justify-items: center; gap: 1px;
+  box-shadow: 0 6px 0 var(--cd), 0 14px 22px rgba(0,0,0,.3); transition: transform .08s, box-shadow .08s;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.act:hover { transform: translateY(-2px); box-shadow: 0 8px 0 var(--cd), 0 16px 24px rgba(0,0,0,.3); }
+.act:active, .act.hit { transform: translateY(5px); box-shadow: 0 1px 0 var(--cd), 0 4px 8px rgba(0,0,0,.3); }
+.act:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
+.act-ico { width: 30px; height: 30px; display: block; }
+.act-ico svg { width: 100%; height: 100%; display: block; }
+.act-label { font-family: var(--font-display); font-size: 1.3rem; line-height: 1.1; }
+.act-meta { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: .8rem; }
+kbd { font: 900 .72rem var(--font-body); background: rgba(29,20,54,.2); border-radius: 6px; padding: 1px 7px; }
+.tally { font-variant-numeric: tabular-nums; opacity: .8; }
+.hint { margin: 0; text-align: center; color: var(--muted); font-weight: 700; font-size: .8rem; min-height: 1.2em; }
+.hint-t { display: none; }
+@media (hover: none) { kbd { display: none; } .hint-k { display: none; } .hint-t { display: inline; } }
+@media (max-width: 420px) { .actions { gap: 9px; } .act-label { font-size: 1.15rem; } }
+@media (prefers-reduced-motion: reduce) { .avatar .bob, .avatar .blink, .amb i { animation: none; } }
+</style>
+
+<div class="app">
+  <header class="top">
+    <div>
+      <h1><span class="w-slap">Slap</span> <span class="w-kiss">Kiss</span> <span class="w-hug">Hug</span></h1>
+      <p class="sub">Pick someone. Let it out.</p>
+    </div>
+    <button class="icon-btn" id="mute" type="button" aria-label="Mute sounds" aria-pressed="false">
+      <svg class="on-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.6 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="off-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+
+  <main class="stage" id="stage" data-mood="idle">
+    <div class="glow"></div>
+    <div class="amb" aria-hidden="true">
+      <i style="left:8%;top:62%;width:46px;height:46px;animation-delay:-2s"></i>
+      <i style="left:84%;top:18%;width:70px;height:70px;animation-delay:-6s"></i>
+      <i style="left:72%;top:70%;width:30px;height:30px;animation-delay:-4s"></i>
+      <i style="left:14%;top:16%;width:34px;height:34px;animation-delay:-8s"></i>
+    </div>
+    <div class="art" id="art">
+      <div class="avatar-slot" id="slot"></div>
+      <svg class="fx" id="fx" viewBox="0 0 300 340" aria-hidden="true" focusable="false"></svg>
+      <div class="particles" id="particles"></div>
+      <div class="bubble" id="bubble" role="status" hidden></div>
+      <div class="word" id="word" aria-hidden="true"></div>
+    </div>
+    <div class="combo" id="combo" hidden></div>
+  </main>
+
+  <nav class="picker" id="picker" aria-label="Choose who to take it out on">
+    <div class="picker-row" id="pickerRow"></div>
+  </nav>
+
+  <section class="actions" aria-label="Moves">
+    <button class="act" type="button" data-act="slap" style="--c:var(--slap);--cd:var(--slap-d)">
+      <span class="act-ico"><svg viewBox="0 0 32 32" aria-hidden="true"><polygon points="16,1 20,10 29,6 25,15 31,18 22,21 24,30 16,24 8,30 10,21 1,18 7,15 3,6 12,10" fill="#1d1436"/></svg></span>
+      <span class="act-label">Slap</span>
+      <span class="act-meta"><kbd>S</kbd><span class="tally" id="t-slap" title="Total slaps">0</span></span>
+    </button>
+    <button class="act" type="button" data-act="kiss" style="--c:var(--kiss);--cd:var(--kiss-d)">
+      <span class="act-ico"><svg viewBox="-28 -18 56 38" aria-hidden="true"><path d="M-24 0 Q-12 -15 0 -6 Q12 -15 24 0 Q0 24 -24 0Z" fill="#1d1436"/><path d="M-24 0 Q0 8 24 0" fill="none" stroke="#ff5fa8" stroke-width="3" stroke-linecap="round"/></svg></span>
+      <span class="act-label">Kiss</span>
+      <span class="act-meta"><kbd>K</kbd><span class="tally" id="t-kiss" title="Total kisses">0</span></span>
+    </button>
+    <button class="act" type="button" data-act="hug" style="--c:var(--hug);--cd:var(--hug-d)">
+      <span class="act-ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28C6 20 3 14 3 10a6.5 6.5 0 0 1 13-2 6.5 6.5 0 0 1 13 2c0 4-3 10-13 18z" fill="#1d1436"/></svg></span>
+      <span class="act-label">Hug</span>
+      <span class="act-meta"><kbd>H</kbd><span class="tally" id="t-hug" title="Total hugs">0</span></span>
+    </button>
+  </section>
+
+  <p class="hint"><span class="hint-k">&larr; &rarr; or 1&ndash;0 pick someone &middot; S slap &middot; K kiss &middot; H hug &middot; Space repeats</span><span class="hint-t">Tap the character to repeat your last move</span></p>
+</div>
+
+<script>
+(() => {
+'use strict';
+const INK = '#2a1d4d';
+const ST = `stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+const ST3 = `stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+/* ---------- cast ---------- */
+const AVATARS = [
+  { name: 'Boss', v: 'm', pitch: .92, skin: '#e9bd98', shade: '#cf9f78', hair: '#6b6d78', hair2: '#a9abb5', hs: 'slick', eye: '#4f6d8f', brow: '#55575f', lip: '#c27f6c', sm: -2, outfit: 'suit', o1: '#27345c', o2: '#c8323c', o3: '#34457a', extra: [],
+    hello: 'Got a minute?', slap: ['HR will hear of this!', 'Meeting adjourned!', 'Okay, noted.'], kiss: ['This is highly irregular.', 'Is this a promotion?', 'Approved.'], hug: ['Team building, got it.', 'Not in the handbook...', 'Five more seconds.'] },
+  { name: 'Friend', v: 'm', pitch: 1, skin: '#8a5a3c', shade: '#6e4529', hair: '#2f1c12', hair2: '#6b4a36', hs: 'tousled', eye: '#3a2418', brow: '#2f1c12', lip: '#a8625a', sm: 5, outfit: 'hoodie', o1: '#f08a4b', o2: '#c96a2f', o3: '#fff6ee', extra: [],
+    hello: 'Yo! What is up?', slap: ['Dude! Why?', 'Okay, I had it coming.', 'Ow, my face!'], kiss: ['Bro. Weird.', 'Ha, thanks I guess.', 'Okay, now we are even.'], hug: ['Bro hug!', 'I needed that.', 'Best friend energy.'] },
+  { name: 'Girlfriend', v: 'f', pitch: 1, skin: '#f6d3b8', shade: '#dfb394', hair: '#9b4a2a', hair2: '#d98a55', hs: 'long', eye: '#4a7a58', brow: '#7a3a20', lip: '#e0707f', sm: 4, outfit: 'sweater', o1: '#ff8fb3', o2: '#e8658f', o3: '#fff', lash: 1, extra: ['earrings', 'necklace'],
+    hello: 'Hey you. Missed me?', slap: ['Excuse me?!', 'Ow! What was that for?', 'You are in trouble now.'], kiss: ['Aww, finally!', 'Mwah, right back.', 'Do that again.'], hug: ['Stay like this.', 'You are the best.', 'So cozy.'] },
+  { name: 'Boyfriend', v: 'm', pitch: 1.05, skin: '#d9a679', shade: '#bd8a5e', hair: '#4b3022', hair2: '#8a5d42', hs: 'crop', eye: '#5a3b24', brow: '#3b2418', lip: '#b8725f', sm: 4, outfit: 'jacket', o1: '#5d7a56', o2: '#f4efe6', o3: '#4a6544', extra: ['stubble'],
+    hello: 'Hey babe.', slap: ['Babe, what?!', 'Okay okay, sorry!', 'That one hurt.'], kiss: ['Smooth.', 'Hey there.', 'Yes please.'], hug: ['Come here.', 'Best part of my day.', 'Never let go.'] },
+  { name: 'Politician', v: 'm', pitch: .95, skin: '#efc7a4', shade: '#d3a885', hair: '#c4c8d2', hair2: '#f1f3f7', hs: 'slick', eye: '#4f6d8f', brow: '#9a9ea8', lip: '#c27f6c', sm: 6, outfit: 'suit', o1: '#444c5e', o2: '#2f6fbf', o3: '#586178', extra: ['pin'],
+    hello: 'Let me be perfectly clear.', slap: ['No comment!', 'I will take that question.', 'That was off the record!'], kiss: ['A strong, firm kiss.', 'I approve this message.', 'Vote for me?'], hug: ['I feel your pain.', 'Thank you, thank you.', 'Every voter counts.'] },
+  { name: 'Actress', v: 'f', pitch: 1.05, skin: '#f8d9c3', shade: '#e0b9a2', hair: '#efc66a', hair2: '#fff0b8', hs: 'bob', eye: '#3f8fb5', brow: '#a8742f', lip: '#d4153f', sm: 5, outfit: 'gown', o1: '#d62a4a', o2: '#ffd25e', o3: '#fff', lash: 1, extra: ['earrings', 'mole'],
+    hello: 'Darling, the cameras love me.', slap: ['Cut! Cut!', 'My agent will hear of this!', 'Was that in the script?'], kiss: ['Oh, darling!', 'Take two?', 'Wonderful chemistry.'], hug: ['Darling!', 'Such a warm audience.', 'Oscar-worthy hug.'] },
+  { name: 'Actor', v: 'm', pitch: .9, skin: '#6b4430', shade: '#523221', hair: '#1d1a24', hair2: '#4a4458', hs: 'swept', eye: '#2c1a10', brow: '#1d1a24', lip: '#8a4a40', sm: 3, outfit: 'tux', o1: '#17141f', o2: '#17141f', o3: '#3b3556', extra: ['stubble'],
+    hello: 'Is this my best angle?', slap: ['Was that in the script?', 'I do my own stunts.', 'Cut!'], kiss: ['Smooth, right?', 'Take two.', 'Rolling.'], hug: ['Method hugging.', 'Stay in character.', 'Great scene.'] },
+  { name: 'Policeman', v: 'm', pitch: .85, skin: '#c68e64', shade: '#a8724b', hair: '#3a2c22', hair2: '#16254a', hs: 'cap', eye: '#3a2418', brow: '#3a2c22', lip: '#a86a58', sm: 0, outfit: 'uniform', o1: '#243a6b', o2: '#16254a', o3: '#2f4a85', extra: ['mustache'],
+    hello: 'Evening. Everything okay here?', slap: ['That is assault, citizen.', 'Hey! Badge!', 'You may remain annoying.'], kiss: ['Just a warning this time.', 'Officer blushing.', 'Unexpected.'], hug: ['Serve and protect.', 'Off duty for a sec.', 'Hug approved.'] },
+  { name: 'Teacher', v: 'f', pitch: .95, skin: '#a8714c', shade: '#8a5a38', hair: '#2d2430', hair2: '#6a5870', hs: 'bun', eye: '#2c1a10', brow: '#2d2430', lip: '#b8605a', sm: 4, outfit: 'cardigan', o1: '#4f9a73', o2: '#f7efe0', o3: '#3f8260', lash: 1, extra: ['glasses', 'pearls'],
+    hello: 'Settle down, class.', slap: ['See me after class!', 'Detention!', 'I will mark that down.'], kiss: ['Gold star for you.', 'Well, that is new.', 'Extra credit!'], hug: ['Teacher appreciation!', 'You get an A.', 'So sweet.'] },
+  { name: 'Telemarketer', v: 'm', pitch: 1.15, skin: '#f0c29c', shade: '#d8a47c', hair: '#7a4a2e', hair2: '#b07a52', hs: 'parted', eye: '#5a3b24', brow: '#5a3320', lip: '#c27f6c', sm: 6, outfit: 'polo', o1: '#6fb3e8', o2: '#4f95cc', o3: '#ff6b4a', extra: ['headset'],
+    hello: 'Hi! Have you heard about our offer?', slap: ['Sir? Are you still there?', 'This call may be recorded.', 'Please hold.'], kiss: ['I did not expect that.', 'Is that a yes?', 'Special offer: me blushing.'], hug: ['Finally, someone listens.', 'Best call today.', 'You are a keeper.'] }
+];
+const WORDS = { slap: ['SMACK!', 'WHAP!', 'THWACK!', 'SLAP!'], kiss: ['MWAH!', 'SMOOCH!', 'MUAH!'], hug: ['SQUISH!', 'AWWW!', 'HUGGGG!'] };
+const LABEL = { slap: 'Slap', kiss: 'Kiss', hug: 'Hug' };
+
+/* ---------- a human hand: palm, four fingers, thumb, wrist, cuff, optional sleeve ---------- */
+function handMarkup(arm) {
+  const it = [];
+  if (arm) it.push(['rect', 'x="-42" y="92" width="84" height="640" rx="16"', 'var(--sleeve)']);
+  it.push(['rect', arm ? 'x="-33" y="70" width="66" height="28" rx="7"' : 'x="-32" y="70" width="64" height="26" rx="7"', 'var(--cuff)']);
+  it.push(['rect', 'x="-23" y="30" width="46" height="46" rx="10"', 'var(--hskin)']);
+  it.push(['rect', 'x="-39" y="-22" width="17" height="52" rx="8.5" transform="rotate(-42 -30 26)"', 'var(--hskin)']);
+  it.push(['rect', 'x="-31" y="-70" width="15" height="62" rx="7.5" transform="rotate(-7 -23 -8)"', 'var(--hskin)']);
+  it.push(['rect', 'x="-15" y="-80" width="16" height="72" rx="8" transform="rotate(-1 -7 -8)"', 'var(--hskin)']);
+  it.push(['rect', 'x="1" y="-76" width="16" height="68" rx="8" transform="rotate(4 9 -8)"', 'var(--hskin)']);
+  it.push(['rect', 'x="17" y="-62" width="14" height="54" rx="7" transform="rotate(10 24 -8)"', 'var(--hskin)']);
+  it.push(['rect', 'x="-36" y="-20" width="72" height="64" rx="24"', 'var(--hskin)']);
+  const out = `<g fill="${INK}" stroke="${INK}" stroke-width="9" stroke-linejoin="round">${it.map(i => `<${i[0]} ${i[1]}/>`).join('')}</g>`;
+  const fill = it.map(i => `<${i[0]} ${i[1]} style="fill:${i[2]}"/>`).join('');
+  const det = `<path d="M-15.5 -10V-40M1 -10V-46M17 -10V-38M-20 14Q0 25 22 10M-34 6Q-25 16 -19 6" fill="none" style="stroke:var(--hshade)" stroke-width="2.6" stroke-linecap="round"/>`;
+  return out + fill + det;
+}
+
+/* ---------- hair ---------- */
+const HAIR = {
+  slick: a => ({ f: `<path d="M90 152C84 96 112 72 152 72C192 72 216 96 210 152C206 130 200 120 192 114C176 108 150 112 126 122C112 128 100 138 90 152Z" fill="${a.hair}" ${ST}/><path d="M124 82Q118 100 110 118M136 80Q164 72 190 92" fill="none" stroke="${a.hair2}" stroke-width="3.5" stroke-linecap="round" opacity=".75"/>` }),
+  swept: a => ({ f: `<path d="M88 154C78 94 108 62 154 62C202 62 224 96 212 154C208 130 202 116 190 108C176 96 150 100 130 112C112 122 98 134 88 154Z" fill="${a.hair}" ${ST}/><path d="M112 92Q140 62 190 84M120 106Q150 82 192 100" fill="none" stroke="${a.hair2}" stroke-width="3.5" stroke-linecap="round" opacity=".6"/>` }),
+  crop: a => ({ f: `<path d="M92 150C86 98 114 80 150 80C186 80 214 98 208 150C204 134 198 124 188 118L176 124L164 116L150 124L136 116L124 124L112 118C102 124 96 134 92 150Z" fill="${a.hair}" ${ST}/><path d="M118 92Q150 80 184 94" fill="none" stroke="${a.hair2}" stroke-width="3.5" stroke-linecap="round" opacity=".6"/>` }),
+  tousled: a => ({ f: `<path d="M90 152C80 100 100 70 132 70L142 54L156 70L176 56L184 74L206 74C216 100 214 130 210 152C206 134 200 124 190 118L180 128L166 114L150 126L134 112L120 126L108 116C98 124 94 136 90 152Z" fill="${a.hair}" ${ST}/>` }),
+  parted: a => ({ f: `<path d="M90 154C84 98 112 76 150 76C188 76 216 98 210 154C204 132 190 114 150 108C110 114 96 132 90 154Z" fill="${a.hair}" ${ST}/><path d="M150 78V108" stroke="${a.hair2}" stroke-width="3" stroke-linecap="round"/>` }),
+  bun: a => ({ b: `<circle cx="150" cy="64" r="28" fill="${a.hair}" ${ST}/>`, f: `<path d="M90 154C84 98 112 76 150 76C188 76 216 98 210 154C204 130 188 112 150 108C112 112 96 130 90 154Z" fill="${a.hair}" ${ST}/><path d="M150 78V108M116 92Q132 84 146 88" fill="none" stroke="${a.hair2}" stroke-width="3" stroke-linecap="round" opacity=".7"/>` }),
+  long: a => ({
+    b: `<path d="M84 152C70 92 108 64 150 64C192 64 230 92 216 152C226 196 222 250 232 300L68 300C78 250 74 196 84 152Z" fill="${a.hair}" ${ST}/>`,
+    f: `<path d="M90 160C82 98 112 72 152 72C194 72 220 98 210 160L204 196C200 150 196 124 178 106C160 130 126 134 108 126C100 138 98 150 96 190Z" fill="${a.hair}" ${ST}/><path d="M120 84Q100 110 100 150M170 84Q200 104 202 150" fill="none" stroke="${a.hair2}" stroke-width="3.5" stroke-linecap="round" opacity=".6"/>`,
+    o: `<path d="M94 190C84 230 82 262 70 292C84 302 108 296 114 280C106 252 104 222 102 190Z" fill="${a.hair}" ${ST}/><path d="M206 190C216 230 218 262 230 292C216 302 192 296 186 280C194 252 196 222 198 190Z" fill="${a.hair}" ${ST}/>` }),
+  bob: a => ({
+    b: `<path d="M82 150C66 90 106 60 150 60C194 60 234 90 218 150C230 200 226 244 208 262C190 252 176 232 174 214L126 214C124 232 110 252 92 262C74 244 70 200 82 150Z" fill="${a.hair}" ${ST}/>`,
+    f: `<path d="M88 160C78 96 110 68 152 68C196 68 224 96 212 160C208 130 196 110 172 100C150 122 112 128 96 170Z" fill="${a.hair}" ${ST}/><path d="M112 80Q140 66 176 80M104 110Q120 96 140 98" fill="none" stroke="${a.hair2}" stroke-width="4" stroke-linecap="round" opacity=".7"/>` }),
+  cap: a => ({ f: `<path d="M92 130L96 164L106 142Z M208 130L204 164L194 142Z" fill="${a.hair}" ${ST3}/><path d="M88 120C84 72 114 54 150 54C186 54 216 72 212 120Z" fill="${a.hair2}" ${ST}/><path d="M86 122Q150 138 214 122L214 106Q150 120 86 106Z" fill="#0e1530" ${ST}/><path d="M92 122Q150 150 208 122L204 114Q150 132 96 114Z" fill="#0b1026" ${ST3}/><path d="M142 72H158V88Q150 97 142 88Z" fill="#f5c542" ${ST3}/>` })
+};
+
+/* ---------- outfits (torso, neck, collar) ---------- */
+const BASE = (c) => `<path d="M28 345C28 304 48 280 96 270L204 270C252 280 272 304 272 345Z" fill="${c}" ${ST}/>`;
+const NECK = (a, d) => `<path d="${d}" fill="${a.skin}" ${ST}/><path d="M128 216L172 216L172 238Q150 256 128 238Z" fill="${a.shade}" opacity=".85"/>`;
+const NV = 'M127 214V262L150 294L173 262V214Z', NU = 'M127 214V260Q127 290 150 290Q173 290 173 260V214Z', NF = 'M127 214V268H173V214Z';
+const OUT = {
+  suit: a => BASE(a.o1) + `<path d="M118 262L150 338L182 262Z" fill="#fff" ${ST3}/><path d="M100 270L124 282L140 330L124 346L88 346Z M200 270L176 282L160 330L176 346L212 346Z" fill="${a.o3}" ${ST3}/>` + NECK(a, NV) +
+    `<path d="M124 252L150 298L112 292Z M176 252L150 298L188 292Z" fill="#fff" ${ST3}/><path d="M142 298H158L156 312H144Z" fill="${a.o2}" ${ST3}/><path d="M144 312H156L164 346L150 358L136 346Z" fill="${a.o2}" ${ST3}/>`,
+  hoodie: a => BASE(a.o1) + NECK(a, NU) + `<path d="M104 262Q110 308 150 310Q190 308 196 262L174 262Q170 290 150 292Q130 290 126 262Z" fill="${a.o2}" ${ST}/><path d="M138 294V330M162 294V330" stroke="${a.o3}" stroke-width="4" stroke-linecap="round"/><path d="M96 330Q150 318 204 330L212 346H88Z" fill="${a.o2}" opacity=".5"/>`,
+  sweater: a => BASE(a.o1) + NECK(a, NU) + `<path d="M124 262Q124 294 150 294Q176 294 176 262" fill="none" stroke="${a.o2}" stroke-width="9" stroke-linecap="round"/><path d="M70 330V346M92 322V346M208 322V346M230 330V346" stroke="${a.o2}" stroke-width="3" opacity=".6" stroke-linecap="round"/>`,
+  jacket: a => BASE(a.o1) + `<path d="M126 268Q150 304 174 268L190 346H110Z" fill="${a.o2}" ${ST3}/>` + NECK(a, NU) + `<path d="M126 264Q150 296 174 264" fill="none" stroke="#d8d0c0" stroke-width="5"/><path d="M122 276L108 346M178 276L192 346" fill="none" ${ST3}/>`,
+  gown: a => `<path d="M28 345C28 304 48 280 96 270L204 270C252 280 272 304 272 345Z" fill="${a.skin}" ${ST}/><path d="M118 284Q132 292 146 288M154 288Q168 292 182 284" fill="none" stroke="${a.shade}" stroke-width="3" stroke-linecap="round"/><path d="M40 346C44 320 68 304 96 298Q150 334 204 298C232 304 256 320 260 346Z" fill="${a.o1}" ${ST}/><path d="M70 330l3 7 7 3-7 3-3 7-3-7-7-3 7-3zM222 326l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fff" opacity=".8"/>`,
+  tux: a => BASE(a.o1) + `<path d="M118 262L150 330L182 262Z" fill="#fff" ${ST3}/><path d="M100 270L128 288L132 346L92 346Z M200 270L172 288L168 346L208 346Z" fill="${a.o3}" ${ST3}/>` + NECK(a, NV) +
+    `<path d="M150 292L122 278V306Z M150 292L178 278V306Z" fill="#0e0b14" ${ST3}/><rect x="143" y="283" width="14" height="18" rx="4" fill="#0e0b14" ${ST3}/>`,
+  uniform: a => BASE(a.o1) + `<path d="M118 262L150 340L182 262Z" fill="${a.o1}" ${ST3}/>` + NECK(a, NV) +
+    `<path d="M124 252L150 296L112 290Z M176 252L150 296L188 290Z" fill="${a.o3}" ${ST3}/><path d="M146 296H154L158 346H142Z" fill="#14182b" ${ST3}/><path d="M54 292L96 278L102 292L60 306Z M246 292L204 278L198 292L240 306Z" fill="${a.o2}" ${ST3}/><path d="M194 304H220V324Q207 336 194 324Z" fill="#f5c542" ${ST3}/><path d="M207 308l2.5 6 6 .5-4.6 4 1.5 6-5.4-3.4-5.4 3.4 1.5-6-4.6-4 6-.5z" fill="#b8860b"/><path d="M82 312H118V330H82Z" fill="${a.o3}" ${ST3}/>`,
+  cardigan: a => BASE(a.o1) + `<path d="M118 262L150 332L182 262Z" fill="${a.o2}" ${ST3}/>` + NECK(a, NV) + `<path d="M124 254L150 296L114 290Z M176 254L150 296L186 290Z" fill="${a.o2}" ${ST3}/><path d="M132 280L142 346M168 280L158 346" fill="none" ${ST3}/><circle cx="166" cy="316" r="3.5" fill="${a.o3}"/><circle cx="164" cy="336" r="3.5" fill="${a.o3}"/>`,
+  polo: a => BASE(a.o1) + NECK(a, NV) + `<path d="M124 252L150 296L112 290Z M176 252L150 296L188 290Z" fill="${a.o2}" ${ST3}/><path d="M150 296V334" stroke="${INK}" stroke-width="3"/><circle cx="150" cy="310" r="2.5" fill="${INK}"/><path d="M122 272L142 346M178 272L158 346" fill="none" stroke="${a.o3}" stroke-width="5" stroke-linecap="round"/><rect x="132" y="326" width="36" height="26" rx="4" fill="#fff" ${ST3}/><rect x="137" y="331" width="10" height="10" rx="2" fill="${a.o2}"/>`
+};
+const EXTRA = {
+  glasses: () => `<g fill="rgba(255,255,255,.14)" stroke="#3a2a20" stroke-width="4"><circle cx="126" cy="162" r="17"/><circle cx="174" cy="162" r="17"/></g><path d="M143 160Q150 154 157 160M109 160L98 156M191 160L202 156" fill="none" stroke="#3a2a20" stroke-width="3.5" stroke-linecap="round"/>`,
+  headset: () => `<path d="M92 152C88 60 212 60 208 152" fill="none" stroke="#2b2b3a" stroke-width="7" stroke-linecap="round"/><rect x="82" y="148" width="18" height="36" rx="8" fill="#2b2b3a" ${ST3}/><rect x="200" y="148" width="18" height="36" rx="8" fill="#2b2b3a" ${ST3}/><path d="M90 182Q92 220 126 216" fill="none" stroke="#2b2b3a" stroke-width="4" stroke-linecap="round"/><ellipse cx="132" cy="216" rx="9" ry="5.5" fill="#2b2b3a"/>`,
+  earrings: a => `<circle cx="93" cy="186" r="4.5" fill="#ffd25e" ${ST3}/><circle cx="207" cy="186" r="4.5" fill="#ffd25e" ${ST3}/>`,
+  mustache: a => `<path d="M126 198Q138 188 150 195Q162 188 174 198Q162 204 150 200Q138 204 126 198Z" fill="${a.hair}" ${ST3}/>`,
+  mole: () => `<circle cx="178" cy="198" r="2.2" fill="#3a2418"/>`,
+  necklace: () => '', pearls: () => '', pin: () => '', stubble: () => ''
+};
+const TORSOX = {
+  necklace: `<path d="M124 270Q150 304 176 270" fill="none" stroke="#ffd25e" stroke-width="2.5"/><path d="M150 297l-4 6 4 6 4-6z" fill="#ffd25e" ${ST3}/>`,
+  pearls: `<path d="M120 270Q150 306 180 270" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="0 9" stroke-linecap="round"/>`,
+  pin: `<circle cx="116" cy="314" r="4.5" fill="#ffd25e" ${ST3}/>`
+};
+const HEAD = 'M94 150C94 108 118 96 150 96C182 96 206 108 206 150C206 186 196 218 174 232Q150 244 126 232C104 218 94 186 94 150Z';
+
+function avatarSVG(a, mini) {
+  const H = HAIR[a.hs](a);
+  const fx = a.extra;
+  const eye = cx => {
+    const lash = a.lash ? `<path d="M${cx < 150 ? cx - 12 : cx + 12} 160l${cx < 150 ? -6 : 6} -5" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>` : '';
+    return `<ellipse cx="${cx}" cy="162" rx="12" ry="9" fill="#fff" stroke="${INK}" stroke-width="2.5"/><circle cx="${cx}" cy="162.5" r="6.8" fill="${a.eye}"/><circle cx="${cx}" cy="162.5" r="3.3" fill="#1a1226"/><circle cx="${cx - 2.4}" cy="159.6" r="2" fill="#fff"/><path d="M${cx - 13} 160Q${cx} 148 ${cx + 13} 160" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>${lash}`;
+  };
+  const brow = (d1, d2) => `<path d="${d1} ${d2}" fill="none" stroke="${a.brow}" stroke-width="5.5" stroke-linecap="round"/>`;
+  const sm = a.sm, c = 205 - sm, lo = 215 + sm * .5;
+  const mClosed = `<path d="M131 ${c}Q140 198 150 201Q160 198 169 ${c}Q160 ${lo} 150 ${lo}Q140 ${lo} 131 ${c}Z" fill="${a.lip}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  const mKiss = `<path d="M131 199Q140 196 150 199Q160 196 169 199Q160 217 150 217Q140 217 131 199Z" fill="${a.lip}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  const handMark = x => `<g class="mark mark-${x > 150 ? 'r' : 'l'}" fill="#ff3b3b"><ellipse cx="${x}" cy="196" rx="16" ry="21"/>${[-1, 0, 1, 2].map(i => `<rect x="${x + (x > 150 ? -1 : -12) + i * (x > 150 ? 8 : 8) - 4}" y="150" width="6" height="34" rx="3"/>`).join('')}</g>`;
+  const kissMark = x => `<g class="kmark kmark-${x > 150 ? 'r' : 'l'}" transform="translate(${x} 198) rotate(${x > 150 ? -14 : 14}) scale(.5)"><path d="M-24 0Q-12 -15 0 -6Q12 -15 24 0Q0 24 -24 0Z" fill="#ff3d6e"/></g>`;
+  const stub = fx.includes('stubble') ? `<path d="M98 176C100 214 120 238 150 240C180 238 200 214 202 176C192 196 176 200 150 200C124 200 108 196 98 176Z" fill="${a.hair}" opacity=".3"/>` : '';
+  const face = `
+    <ellipse cx="93" cy="168" rx="9" ry="14" fill="${a.skin}" ${ST3}/><ellipse cx="207" cy="168" rx="9" ry="14" fill="${a.skin}" ${ST3}/>
+    <path d="${HEAD}" fill="${a.skin}" ${ST}/>${stub}
+    <path d="M147 168Q141 186 146 190Q150 192 154 190" fill="none" stroke="${a.shade}" stroke-width="3.5" stroke-linecap="round"/>
+    <ellipse class="cheek" cx="110" cy="190" rx="14" ry="9" fill="#ff7a8a"/><ellipse class="cheek" cx="190" cy="190" rx="14" ry="9" fill="#ff7a8a"/>
+    <g class="m" data-for="idle">${brow('M112 146Q126 139 140 145', 'M160 145Q174 139 188 146')}<g class="blink">${eye(126)}${eye(174)}</g>${mClosed}</g>
+    <g class="m" data-for="slap">${brow('M110 150L140 138', 'M160 138L190 150')}<path d="M112 154L138 162L112 170M188 154L162 162L188 170" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M134 204Q150 196 166 204Q166 228 150 230Q134 228 134 204Z" fill="#4a1020" ${ST3}/><path d="M139 203Q150 199 161 203L160 209Q150 206 140 209Z" fill="#fff"/><ellipse cx="150" cy="224" rx="9" ry="5" fill="#e8607a"/></g>
+    <g class="m" data-for="kiss">${brow('M112 140Q126 132 140 138', 'M160 138Q174 132 188 140')}<path d="M113 165Q126 150 139 165M161 165Q174 150 187 165" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>${mKiss}</g>
+    <g class="m" data-for="hug">${brow('M112 144Q126 137 140 143', 'M160 143Q174 137 188 144')}<path d="M113 158Q126 171 139 158M161 158Q174 171 187 158" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/><path d="M126 201Q150 238 174 201Q150 210 126 201Z" fill="#4a1020" ${ST3}/><path d="M132 203Q150 211 168 203Q150 207 132 203Z" fill="#fff"/><ellipse cx="150" cy="219" rx="9" ry="4" fill="#e8607a"/></g>
+    ${handMark(190)}${handMark(110)}${kissMark(194)}${kissMark(106)}
+    ${H.f}${fx.map(k => EXTRA[k](a)).join('')}`;
+  const torso = OUT[a.outfit](a) + fx.map(k => TORSOX[k] || '').join('');
+  const vb = mini ? '40 52 220 220' : '0 0 300 340';
+  return `<svg class="avatar" viewBox="${vb}" data-mood="idle" aria-hidden="true" focusable="false">
+    <g class="bob"><g class="whole"><g class="sway">
+      <g class="head">${H.b || ''}</g>
+      <g class="torso">${torso}</g>
+      <g class="hover">${H.o || ''}</g>
+      <g class="head hf">${face}</g>
+    </g></g></g></svg>`;
+}
+
+/* ---------- sound: layered skin, cloth and a formant voice ---------- */
+let muted = false, AC = null;
+function actx() {
+  if (muted) return null;
+  try {
+    if (!AC) {
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (C) {
+        AC = new C();
+        const comp = AC.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6;
+        const m = AC.createGain(); m.gain.value = .9; m.connect(comp); comp.connect(AC.destination);
+        AC._out = m;
+        const n = Math.floor(AC.sampleRate * 1.2), b = AC.createBuffer(1, n, AC.sampleRate), ch = b.getChannelData(0);
+        for (let i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1;
+        AC._nb = b;
+      }
+    }
+    if (AC && AC.state === 'suspended') AC.resume();
+  } catch (e) { AC = null; }
+  return AC;
+}
+function nz(c, t, o) {
+  const s = c.createBufferSource(); s.buffer = c._nb;
+  const f = c.createBiquadFilter(); f.type = o.type || 'bandpass'; f.Q.value = o.q || 1;
+  f.frequency.setValueAtTime(o.f, t);
+  if (o.f1) f.frequency.exponentialRampToValueAtTime(o.f1, t + o.a + o.d);
+  const g = c.createGain();
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(o.peak, t + o.a); g.gain.exponentialRampToValueAtTime(.0001, t + o.a + o.d);
+  s.connect(f); f.connect(g); g.connect(c._out);
+  s.start(t, Math.random() * .5); s.stop(t + o.a + o.d + .05);
+}
+function tone(c, t, type, f0, f1, dur, peak, a) {
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t);
+  if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + (a || .004)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(c._out); o.start(t); o.stop(t + dur + .05);
+}
+const VOW = {
+  ow:   { d: .5,  p: [1.3, 1.35, .8],  f1: [700, 420], f2: [1100, 800] },
+  oof:  { d: .32, p: [.9, .85, .65],   f1: [460, 440], f2: [900, 860], br: 1 },
+  aww:  { d: .75, p: [1.05, 1.3, 1.05], f1: [600, 660], f2: [1000, 1100] },
+  mmm:  { d: .6,  p: [1, 1.04, .95],   f1: [290, 300], f2: [1100, 1150] },
+  ahh:  { d: .95, p: [1.05, 1.0, .82], f1: [800, 700], f2: [1200, 1100], br: 1 },
+  oh:   { d: .36, p: [1.2, 1.25, 1],   f1: [520, 500], f2: [850, 820] }
+};
+function voice(c, t, kind, av, vol) {
+  const v = VOW[kind], base = (av.v === 'f' ? 210 : 112) * av.pitch, d = v.d;
+  const src = c.createOscillator(); src.type = 'sawtooth';
+  src.frequency.setValueAtTime(base * v.p[0], t);
+  src.frequency.linearRampToValueAtTime(base * v.p[1], t + d * .3);
+  src.frequency.linearRampToValueAtTime(base * v.p[2], t + d);
+  const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 5.5; lg.gain.value = base * .02;
+  lfo.connect(lg); lg.connect(src.frequency); lfo.start(t); lfo.stop(t + d + .1);
+  const g = c.createGain();
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol * 3, t + .05); g.gain.setValueAtTime(vol * 3, t + d * .6); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  [[v.f1, 6, 1], [v.f2, 8, .6]].forEach(([fr, q, k]) => {
+    const f = c.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = q;
+    f.frequency.setValueAtTime(fr[0], t); f.frequency.linearRampToValueAtTime(fr[1], t + d);
+    const kg = c.createGain(); kg.gain.value = k; src.connect(f); f.connect(kg); kg.connect(g);
+  });
+  g.connect(c._out); src.start(t); src.stop(t + d + .1);
+  if (v.br) nz(c, t, { type: 'highpass', f: 2200, peak: vol * .12, a: .06, d: d * .8 });
+}
+const thump = (c, t, f, peak) => { tone(c, t, 'sine', f, f * .4, .12, peak, .004); nz(c, t, { type: 'lowpass', f: 900, peak: peak * .4, a: .003, d: .08 }); };
+const rustle = (c, t, len, peak) => nz(c, t, { type: 'bandpass', f: 1400, f1: 2600, q: .6, peak, a: len * .3, d: len * .7 });
+function play(fn, delay, av) {
+  try { const c = actx(); if (c) fn(c, c.currentTime + (delay || 0) / 1000, av); } catch (e) { console.warn('sound', e); }
+}
+const snd = {
+  slap: (d, av) => play((c, t) => {
+    nz(c, Math.max(t - .16, c.currentTime), { f: 600, f1: 3200, q: .9, peak: .2, a: .12, d: .05 });
+    nz(c, t, { type: 'highpass', f: 1800, peak: .9, a: .002, d: .07 });
+    nz(c, t, { f: 900, q: .8, peak: .7, a: .002, d: .12 });
+    nz(c, t + .018, { type: 'highpass', f: 3500, peak: .35, a: .001, d: .04 });
+    tone(c, t, 'sine', 170, 55, .13, .8, .003);
+    voice(c, t + .09, pick(['ow', 'oof', 'ow']), av, .35);
+  }, d, av),
+  kiss: (d, av) => play((c, t) => {
+    tone(c, t - .1, 'sine', 500, 800, .08, .12, .02);
+    nz(c, t, { f: 1900, q: 3, peak: .55, a: .003, d: .03 });
+    tone(c, t, 'sine', 750, 260, .05, .5, .002);
+    voice(c, t + .2, pick(['oh', 'aww', 'mmm']), av, .25);
+  }, d, av),
+  hug: (d, av) => play((c, t) => {
+    rustle(c, t + .15, .5, .25); thump(c, t + .42, 90, .5);
+    voice(c, t + .55, pick(['aww', 'ahh']), av, .28);
+    [.78, 1.02, 1.26].forEach((x, i) => thump(c, t + x, 120 - i * 8, .28));
+  }, d, av),
+  squeeze: av => play((c, t) => { rustle(c, t, .25, .25); thump(c, t + .08, 90, .5); voice(c, t + .12, 'mmm', av, .22); }, 0, av),
+  blip: () => play((c, t) => tone(c, t, 'sine', 440, 660, .08, .25, .005))
+};
+
+/* ---------- fx layer ---------- */
+const ICON = {
+  heart: '<svg viewBox="0 0 32 32"><path d="M16 28C6 20 3 14 3 10a6.5 6.5 0 0 1 13-2 6.5 6.5 0 0 1 13 2c0 4-3 10-13 18z" fill="currentColor" stroke="#2a1d4d" stroke-width="2.4" stroke-linejoin="round"/></svg>',
+  star: '<svg viewBox="0 0 32 32"><polygon points="16,1 20,11 31,12 22.5,19 25.5,30 16,24 6.5,30 9.5,19 1,12 12,11" fill="currentColor" stroke="#2a1d4d" stroke-width="2.4" stroke-linejoin="round"/></svg>',
+  spark: '<svg viewBox="0 0 32 32"><path d="M16 1Q18 14 31 16Q18 18 16 31Q14 18 1 16Q14 14 16 1Z" fill="currentColor" stroke="#2a1d4d" stroke-width="2" stroke-linejoin="round"/></svg>',
+  drop: '<svg viewBox="0 0 32 32"><path d="M16 3C16 3 6 15 6 21a10 10 0 0 0 20 0C26 15 16 3 16 3Z" fill="currentColor" stroke="#2a1d4d" stroke-width="2.4" stroke-linejoin="round"/></svg>'
+};
+const PINKS = ['#ff5fa8', '#ff8fc4', '#ff3d6e', '#ffb3d1'];
+const WARM = ['#ffd25e', '#ff9a3c', '#fff6ee', '#ff7a52'];
+const HUGC = ['#5fe0b5', '#ff8fc4', '#ffd25e', '#fff6ee'];
+const LIPS = `<path d="M-26 2C-18 -6 -10 -16 0 -9C10 -16 18 -6 26 2C14 6 -14 6 -26 2Z" fill="#e8335a" ${ST}/><path d="M-26 2C-14 6 14 6 26 2C20 18 8 22 0 22C-8 22 -20 18 -26 2Z" fill="#f0486c" ${ST}/><ellipse cx="-6" cy="14" rx="7" ry="2.5" fill="#fff" opacity=".5"/>`;
+const HUG = {
+  L: { d: 'M-80 372C0 366 130 356 200 346C232 340 250 334 256 326', end: [256, 326], ang: -20 },
+  R: { d: 'M380 372C300 366 170 356 100 346C68 340 50 334 44 326', end: [44, 326], ang: 20 }
+};
+const hugArm = (k) => {
+  const h = HUG[k], r = h.ang * Math.PI / 180, sc = .6, sh = 96 * sc;
+  const ox = h.end[0] + Math.sin(r) * sh, oy = h.end[1] - Math.cos(r) * sh;
+  return `<g id="arm${k}"><path class="arm-o" pathLength="1" d="${h.d}"/><path class="arm-s" pathLength="1" d="${h.d}"/><g class="hh" transform="translate(${ox.toFixed(1)} ${oy.toFixed(1)}) rotate(${h.ang}) scale(${sc})"><g class="pat">${handMarkup(false)}</g></g></g>`;
+};
+const fx = $('#fx');
+fx.innerHTML = `<g id="slapWrap"><g id="swoosh" class="fxg" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M430 250Q330 170 232 170"/><path d="M450 300Q340 230 236 214" stroke-width="5"/></g><g id="slapArm" class="fxg">${handMarkup(true)}</g></g>${hugArm('L')}${hugArm('R')}<g id="lips" class="fxg">${LIPS}</g><polygon id="impact" class="fxg" fill="#ffd25e" stroke="#2a1d4d" stroke-width="5" stroke-linejoin="round"/>`;
+const pts = [];
+for (let i = 0; i < 16; i++) { const r = i % 2 ? 30 : 56, an = i / 16 * Math.PI * 2; pts.push((Math.cos(an) * r).toFixed(1) + ',' + (Math.sin(an) * r).toFixed(1)); }
+$('#impact').setAttribute('points', pts.join(' '));
+
+/* ---------- state & helpers ---------- */
+const stage = $('#stage'), art = $('#art'), slot = $('#slot'), partsEl = $('#particles');
+const bubble = $('#bubble'), wordEl = $('#word'), comboEl = $('#combo');
+const slapWrap = $('#slapWrap'), slapArm = $('#slapArm'), swoosh = $('#swoosh'), lips = $('#lips'), impact = $('#impact');
+const KEY = 'slap-kiss-hug-people';
+function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify({ t: tallies, a: cur, m: muted })); } catch (e) {} }
+const saved = load();
+const tallies = Object.assign({ slap: 0, kiss: 0, hug: 0 }, saved.t || {});
+muted = !!saved.m;
+let cur = 0, av = null, last = 'hug', lastAt = 0, combo = 0, comboAt = 0, flip = 1;
+let running = [], timers = new Set(), bubbleT = 0, comboT = 0;
+const hug = { on: false, t: 0, iv: 0 };
+const A = () => AVATARS[cur];
+
+function later(fn, ms) { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); return t; }
+function clearTimers() { timers.forEach(clearTimeout); timers.clear(); }
+function anim(el, kf, opt) {
+  const a = el.animate(kf, opt);
+  running.push(a);
+  a.finished.then(() => { running = running.filter(x => x !== a); }, () => {});
+  return a;
+}
+function cancelAll() { running.forEach(a => { try { a.cancel(); } catch (e) {} }); running = []; }
+const part = sel => av.querySelector(sel);
+const animHead = (kf, opt) => $$('.head', av).forEach(h => anim(h, kf, opt));
+function setMood(m) { if (av) av.dataset.mood = m; stage.dataset.mood = m; }
+function vib(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} }
+
+function say(text, ms = 1700) {
+  bubble.getAnimations().forEach(a => a.cancel());
+  bubble.textContent = text; bubble.hidden = false;
+  bubble.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1.07)', opacity: 1, offset: .5 }, { transform: 'scale(1)', opacity: 1 }], { duration: 260, easing: 'ease-out' });
+  clearTimeout(bubbleT); bubbleT = setTimeout(() => { bubble.hidden = true; }, ms);
+}
+function pop(text, color) {
+  const rot = rnd(-8, 8);
+  wordEl.textContent = text; wordEl.style.color = color;
+  wordEl.getAnimations().forEach(a => a.cancel());
+  wordEl.animate([
+    { transform: `translate(-50%,-50%) scale(.3) rotate(${rot - 10}deg)`, opacity: 0 },
+    { transform: `translate(-50%,-50%) scale(1.2) rotate(${rot}deg)`, opacity: 1, offset: .22 },
+    { transform: `translate(-50%,-50%) scale(1) rotate(${rot}deg)`, opacity: 1, offset: .7 },
+    { transform: `translate(-50%,-85%) scale(1) rotate(${rot}deg)`, opacity: 0 }
+  ], { duration: 950, easing: 'ease-out' });
+}
+function particle(kind, x, y, size, color, dx, dy, rot, dur) {
+  const k = art.clientWidth / 300, el = document.createElement('span');
+  el.className = 'p'; el.innerHTML = ICON[kind];
+  el.style.left = (x / 300 * 100) + '%'; el.style.top = (y / 340 * 100) + '%';
+  el.style.width = el.style.height = (size * k) + 'px'; el.style.color = color;
+  partsEl.appendChild(el);
+  const T = f => `translate(calc(-50% + ${dx * f}px), calc(-50% + ${dy * f}px))`;
+  const a = el.animate([
+    { transform: `${T(0)} scale(.2) rotate(0deg)`, opacity: 0 },
+    { transform: `${T(.35)} scale(1) rotate(${rot * .35}deg)`, opacity: 1, offset: .2 },
+    { transform: `${T(1)} scale(.7) rotate(${rot}deg)`, opacity: 0 }
+  ], { duration: dur, easing: 'cubic-bezier(.2,.7,.3,1)' });
+  a.onfinish = () => el.remove();
+}
+function burst(kind, x, y, n, o) {
+  const k = art.clientWidth / 300;
+  n = RM ? Math.ceil(n / 2) : n;
+  for (let i = 0; i < n; i++) {
+    let dx, dy;
+    if (o.up) { dx = rnd(-70, 70) * k; dy = -rnd(90, 200) * k; }
+    else { const an = rnd(0, Math.PI * 2), d = rnd(o.min || 60, o.max || 140) * k; dx = Math.cos(an) * d; dy = Math.sin(an) * d; }
+    particle(o.kinds ? pick(o.kinds) : kind, x + rnd(-8, 8), y + rnd(-8, 8), rnd(o.s0 || 18, o.s1 || 34), pick(o.colors), dx, dy, rnd(-60, 60), rnd(o.d0 || 800, o.d1 || 1300));
+  }
+}
+
+/* ---------- moves ---------- */
+const T = (x, y, r, sx) => `translate(${x}px,${y}px) rotate(${r}deg) scale(${sx || 1},1)`;
+
+function slap(s) {
+  const D = 640, hit = Math.round(D * .44);
+  slapWrap.setAttribute('transform', s > 0 ? '' : 'translate(300 0) scale(-1 1)');
+  snd.slap(hit, A());
+  anim(slapArm, [
+    { transform: T(470, 380, 40), opacity: 1, offset: 0, easing: 'cubic-bezier(.2,.7,.3,1)' },
+    { transform: T(436, 336, 44), opacity: 1, offset: .2, easing: 'cubic-bezier(.7,0,.95,.5)' },
+    { transform: T(222, 196, 6, .96), opacity: 1, offset: .44, easing: 'ease-out' },
+    { transform: T(206, 198, 2, .8), opacity: 1, offset: .52, easing: 'ease-in-out' },
+    { transform: T(300, 246, 22), opacity: 1, offset: .76, easing: 'ease-in' },
+    { transform: T(480, 340, 40), opacity: 1, offset: 1 }
+  ], { duration: D });
+  anim(swoosh, [{ opacity: 0, offset: 0 }, { opacity: .85, offset: .3 }, { opacity: 0, offset: .46 }, { opacity: 0 }], { duration: D });
+  animHead([
+    { transform: 'rotate(0deg) translate(0px,0px)', offset: 0 },
+    { transform: `rotate(${-s * 20}deg) translate(${-s * 24}px,6px)`, offset: .14, easing: 'ease-out' },
+    { transform: `rotate(${s * 8}deg) translate(${s * 8}px,0px)`, offset: .42 },
+    { transform: `rotate(${-s * 4}deg) translate(0px,0px)`, offset: .66 },
+    { transform: 'rotate(0deg) translate(0px,0px)', offset: 1 }
+  ], { duration: 780, delay: hit, easing: 'ease-in-out' });
+  anim(part('.sway'), [{ transform: 'rotate(0deg)' }, { transform: `rotate(${-s * 3.5}deg)` }, { transform: `rotate(${s * 1.5}deg)` }, { transform: 'rotate(0deg)' }], { duration: 600, delay: hit, easing: 'ease-in-out' });
+  anim(part(s > 0 ? '.mark-r' : '.mark-l'), [{ opacity: 0 }, { opacity: .7, offset: .06 }, { opacity: .7, offset: .55 }, { opacity: 0 }], { duration: 2400, delay: hit });
+  const ix = 150 + s * 70, iy = 192;
+  anim(impact, [
+    { transform: `translate(${ix}px,${iy}px) scale(.2) rotate(0deg)`, opacity: 1, offset: 0 },
+    { transform: `translate(${ix}px,${iy}px) scale(1.2) rotate(${s * 12}deg)`, opacity: 1, offset: .45 },
+    { transform: `translate(${ix}px,${iy}px) scale(1) rotate(${s * 20}deg)`, opacity: 0, offset: 1 }
+  ], { duration: 340, delay: hit });
+  if (!RM) anim(art, [{ transform: 'translate(0,0)' }, { transform: `translate(${-s * 7}px,3px)` }, { transform: `translate(${s * 5}px,-2px)` }, { transform: `translate(${-s * 3}px,1px)` }, { transform: 'translate(0,0)' }], { duration: 300, delay: hit, easing: 'ease-out' });
+  later(() => { setMood('slap'); vib(30); burst('star', ix - s * 20, iy, 8, { kinds: ['star', 'drop', 'spark'], colors: WARM, min: 50, max: 150, s0: 14, s1: 28, d0: 500, d1: 900 }); pop(pick(WORDS.slap), '#ffd25e'); }, hit);
+  later(() => say(pick(A().slap)), hit + 180);
+  later(() => setMood('idle'), hit + 1200);
+}
+
+function kiss(s) {
+  const D = 1000, hit = 420, tx = 150 + s * 50, ty = 204;
+  snd.kiss(hit, A());
+  anim(lips, [
+    { transform: `translate(${150 + s * 120}px,400px) rotate(${s * 40}deg) scale(.6)`, opacity: 0, offset: 0, easing: 'cubic-bezier(.25,.8,.35,1)' },
+    { transform: `translate(${tx + s * 14}px,${ty + 20}px) rotate(${-s * 20}deg) scale(1.25)`, opacity: 1, offset: .38 },
+    { transform: `translate(${tx}px,${ty}px) rotate(${-s * 18}deg) scale(.95)`, opacity: 1, offset: .5 },
+    { transform: `translate(${tx}px,${ty}px) rotate(${-s * 18}deg) scale(1)`, opacity: 1, offset: .72 },
+    { transform: `translate(${tx + s * 40}px,${ty - 60}px) rotate(${-s * 26}deg) scale(1.15)`, opacity: 0, offset: 1 }
+  ], { duration: D });
+  animHead([{ transform: 'rotate(0deg) translate(0px,0px)' }, { transform: `rotate(${-s * 7}deg) translate(${-s * 8}px,3px)`, offset: .25 }, { transform: `rotate(${s * 2}deg) translate(0px,0px)`, offset: .6 }, { transform: 'rotate(0deg) translate(0px,0px)' }], { duration: 900, delay: hit, easing: 'ease-in-out' });
+  anim(part('.whole'), [{ transform: 'scale(1,1)' }, { transform: 'scale(1.04,.95)', offset: .2 }, { transform: 'scale(.98,1.03)', offset: .5 }, { transform: 'scale(1,1)' }], { duration: 700, delay: hit, easing: 'ease-out' });
+  anim(part(s > 0 ? '.kmark-r' : '.kmark-l'), [{ opacity: 0 }, { opacity: .85, offset: .1 }, { opacity: .85, offset: .6 }, { opacity: 0 }], { duration: 2400, delay: hit });
+  later(() => setMood('kiss'), hit - 20);
+  later(() => { vib(14); burst('heart', tx, ty - 10, 9, { up: true, colors: PINKS, s0: 18, s1: 34, d0: 1000, d1: 1700 }); pop(pick(WORDS.kiss), '#ff9fcb'); }, hit);
+  later(() => say(pick(A().kiss)), hit + 200);
+  later(() => setMood('idle'), hit + 1500);
+}
+
+function startHug() {
+  hug.on = true;
+  snd.hug(0, A());
+  const grow = (k, delay) => {
+    const g = $('#arm' + k);
+    $$('.arm-o, .arm-s', g).forEach(p => anim(p, [{ strokeDashoffset: 1, opacity: 1 }, { strokeDashoffset: 0, opacity: 1 }], { duration: 520, delay, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' }));
+    anim($('.hh', g), [{ opacity: 0 }, { opacity: 1 }], { duration: 120, delay: delay + 430, fill: 'forwards' });
+    [0, 1, 2].forEach(i => anim($('.pat', g), [{ transform: 'translate(0px,0px)' }, { transform: 'translate(0px,16px)', offset: .5 }, { transform: 'translate(0px,0px)' }], { duration: 240, delay: 780 + i * 240 + (k === 'R' ? 40 : 0), easing: 'ease-in-out' }));
+  };
+  grow('L', 0); grow('R', 70);
+  anim(part('.whole'), [{ transform: 'scale(1,1)' }, { transform: 'scale(1.08,.93)' }], { duration: 320, delay: 320, easing: 'cubic-bezier(.3,1.5,.5,1)', fill: 'forwards' });
+  animHead([{ transform: 'rotate(0deg) translate(0px,0px)' }, { transform: 'rotate(6deg) translate(4px,6px)' }], { duration: 400, delay: 320, easing: 'ease-out', fill: 'forwards' });
+  anim(part('.sway'), [{ transform: 'rotate(-2deg)' }, { transform: 'rotate(2deg)' }], { duration: 620, delay: 780, direction: 'alternate', iterations: Infinity, easing: 'ease-in-out' });
+  later(() => { setMood('hug'); pop(pick(WORDS.hug), '#8ff0cd'); vib(18); }, 330);
+  later(() => say(pick(A().hug), 2000), 650);
+  hug.iv = setInterval(() => {
+    if (!hug.on) return;
+    burst('heart', rnd(110, 190), rnd(200, 250), 1, { up: true, colors: HUGC, s0: 16, s1: 30, d0: 1100, d1: 1700 });
+    if (Math.random() < .6) burst('spark', rnd(70, 230), rnd(120, 260), 1, { min: 20, max: 60, colors: HUGC, s0: 12, s1: 22, d0: 700, d1: 1100 });
+  }, 280);
+  hug.t = setTimeout(() => endHug(), 2100);
+}
+function squeeze() {
+  snd.squeeze(A()); vib(12);
+  anim(part('.whole'), [{ transform: 'scale(1.08,.93)' }, { transform: 'scale(1.15,.86)', offset: .4 }, { transform: 'scale(1.08,.93)' }], { duration: 280, easing: 'ease-out' });
+  ['L', 'R'].forEach(k => anim($('#arm' + k + ' .pat'), [{ transform: 'translate(0px,0px)' }, { transform: 'translate(0px,16px)', offset: .5 }, { transform: 'translate(0px,0px)' }], { duration: 240 }));
+  burst('heart', 150, 230, 5, { up: true, colors: HUGC, s0: 18, s1: 32, d0: 1000, d1: 1600 });
+  clearTimeout(hug.t); hug.t = setTimeout(() => endHug(), 1400);
+}
+function endHug(fast) {
+  if (!hug.on) return;
+  hug.on = false; clearTimeout(hug.t); clearInterval(hug.iv);
+  if (fast) { cancelAll(); setMood('idle'); return; }
+  ['L', 'R'].forEach((k, i) => {
+    const g = $('#arm' + k);
+    anim($('.hh', g), [{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: 'forwards' });
+    $$('.arm-o, .arm-s', g).forEach(p => anim(p, [{ strokeDashoffset: 0, opacity: 1 }, { strokeDashoffset: 1, opacity: 1, offset: .97 }, { strokeDashoffset: 1, opacity: 0 }], { duration: 380, delay: 80 + i * 60, easing: 'ease-in', fill: 'forwards' }));
+  });
+  anim(part('.whole'), [{ transform: 'scale(1.08,.93)' }, { transform: 'scale(.95,1.06)', offset: .35 }, { transform: 'scale(1.01,.99)', offset: .7 }, { transform: 'scale(1,1)' }], { duration: 650, easing: 'ease-out', fill: 'forwards' });
+  animHead([{ transform: 'rotate(6deg) translate(4px,6px)' }, { transform: 'rotate(-3deg) translate(0px,-2px)', offset: .5 }, { transform: 'rotate(0deg) translate(0px,0px)' }], { duration: 600, easing: 'ease-out', fill: 'forwards' });
+  later(() => { cancelAll(); setMood('idle'); }, 780);
+}
+
+/* ---------- acting ---------- */
+function act(kind) {
+  const now = performance.now();
+  if (now - lastAt < 140) return;
+  lastAt = now;
+  actx();
+  const btn = $(`.act[data-act="${kind}"]`);
+  btn.classList.add('hit'); setTimeout(() => btn.classList.remove('hit'), 130);
+  if (kind === 'hug' && hug.on) { bump(kind); squeeze(); return; }
+  if (hug.on) endHug(true);
+  clearTimers(); cancelAll();
+  bump(kind);
+  flip = -flip;
+  if (kind === 'slap') slap(flip); else if (kind === 'kiss') kiss(flip); else startHug();
+}
+function bump(kind) {
+  tallies[kind]++;
+  $('#t-' + kind).textContent = tallies[kind];
+  const now = performance.now();
+  combo = (kind === last && now - comboAt < 1300) ? combo + 1 : 1;
+  comboAt = now; last = kind;
+  clearTimeout(comboT);
+  if (combo < 2) comboEl.hidden = true;
+  else {
+    comboEl.hidden = false; comboEl.dataset.k = kind; comboEl.textContent = `${LABEL[kind]} \u00d7${combo}`;
+    comboEl.animate([{ transform: 'scale(1.45) rotate(-5deg)' }, { transform: 'scale(1) rotate(-3deg)' }], { duration: 230, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+    comboT = setTimeout(() => { comboEl.hidden = true; }, 1700);
+  }
+  save();
+}
+
+/* ---------- picker ---------- */
+const row = $('#pickerRow'), picker = $('#picker');
+const chips = AVATARS.map((a, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'chip';
+  b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', 'Choose ' + a.name);
+  b.innerHTML = `<span class="chip-face">${avatarSVG(a, true)}</span><span class="chip-name">${a.name}</span>`;
+  b.addEventListener('click', () => select(i));
+  row.appendChild(b);
+  return b;
+});
+function select(i, quiet) {
+  cur = (i + AVATARS.length) % AVATARS.length;
+  if (hug.on) endHug(true);
+  clearTimers(); cancelAll();
+  slot.innerHTML = avatarSVG(A(), false);
+  av = slot.firstElementChild;
+  setMood('idle');
+  chips.forEach((c, j) => { c.classList.toggle('on', j === cur); c.setAttribute('aria-pressed', String(j === cur)); });
+  const c = chips[cur];
+  picker.scrollTo({ left: c.offsetLeft - (picker.clientWidth - c.offsetWidth) / 2, behavior: RM ? 'auto' : 'smooth' });
+  if (!quiet) {
+    actx(); snd.blip();
+    anim(slot, [{ transform: 'scale(.6) rotate(-6deg)', opacity: 0 }, { transform: 'scale(1.06) rotate(2deg)', opacity: 1, offset: .6 }, { transform: 'scale(1) rotate(0deg)', opacity: 1 }], { duration: 480, easing: 'cubic-bezier(.3,1.3,.5,1)' });
+    say(A().hello, 2200);
+  }
+  save();
+}
+
+/* ---------- wiring ---------- */
+$$('.act').forEach(b => b.addEventListener('click', () => act(b.dataset.act)));
+art.addEventListener('click', () => act(last));
+const muteBtn = $('#mute');
+function paintMute() { muteBtn.setAttribute('aria-pressed', String(muted)); muteBtn.setAttribute('aria-label', muted ? 'Unmute sounds' : 'Mute sounds'); }
+muteBtn.addEventListener('click', () => { muted = !muted; paintMute(); save(); if (!muted) { actx(); snd.blip(); } });
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  const onButton = e.target.closest && e.target.closest('button');
+  if (k === 's') act('slap');
+  else if (k === 'k') act('kiss');
+  else if (k === 'h') act('hug');
+  else if (k === 'arrowleft') select(cur - 1);
+  else if (k === 'arrowright') select(cur + 1);
+  else if (/^[0-9]$/.test(k)) select(k === '0' ? 9 : +k - 1);
+  else if ((k === ' ' || k === 'enter') && !onButton) act(last);
+  else return;
+  e.preventDefault();
+});
+
+/* ---------- init ---------- */
+Object.keys(tallies).forEach(k => { $('#t-' + k).textContent = tallies[k]; });
+paintMute();
+select(Math.min(Math.max(+saved.a || 0, 0), AVATARS.length - 1), true);
+later(() => say(A().hello, 2400), 500);
+})();
+</script>
+
+</body>
+</html>

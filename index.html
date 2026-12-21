@@ -9,7 +9,7 @@
 </head>
 <body>
 <title>Slap Kiss Hug</title>
-<meta name="claude:search" content="A browser stress-relief toy where you pick an illustrated person (boss, friend, girlfriend, boyfriend, politician, actress, actor, policeman, teacher, telemarketer) and slap, kiss or hug them. Hands and arms animate, with synthesized slap, smooch and voice reaction sounds. Dark indigo stage with coral, pink and mint buttons. Also called a tap toy.">
+<meta name="claude:search" content="A browser stress-relief toy where you pick an illustrated person (boss, friend, girlfriend, boyfriend, politician, actress, actor, policeman, teacher, telemarketer) and slap, kiss or hug them. Hands and arms animate, with synthesized slap, smooch and voice reaction sounds. Dark indigo stage with coral, pink and mint buttons. Earn coins to unlock more characters and share a picture of your best moment. Also called a tap toy.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -176,6 +176,51 @@ kbd { font: 900 .72rem var(--font-body); background: rgba(29,20,54,.2); border-r
 @media (hover: none) { kbd { display: none; } .hint-k { display: none; } .hint-t { display: inline; } }
 @media (max-width: 420px) { .actions { gap: 9px; } .act-label { font-size: 1.15rem; } }
 @media (prefers-reduced-motion: reduce) { .avatar .bob, .avatar .blink, .amb i { animation: none; } }
+[hidden] { display: none !important; }
+.tools { display: flex; align-items: center; gap: 8px; }
+.coins {
+  display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px 0 10px; border-radius: 22px;
+  background: rgba(255,255,255,.08); border: 2px solid rgba(255,210,94,.35);
+  font-weight: 900; font-variant-numeric: tabular-nums; color: var(--sun);
+}
+.coins svg { width: 22px; height: 22px; display: block; }
+.icon-btn:disabled { opacity: .4; cursor: default; }
+.icon-btn:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
+.chip-face { position: relative; }
+.chip { align-content: start; }
+.chip-lock { position: absolute; inset: 0; display: none; place-items: center; }
+.chip-lock svg { width: 24px; height: 24px; display: block; }
+.chip.locked .chip-lock { display: grid; }
+.chip.locked .chip-face > svg:first-child { filter: brightness(.35) saturate(.4); }
+.chip-price { display: none; align-items: center; gap: 3px; font-weight: 900; font-size: .74rem; color: var(--sun); }
+.chip-price svg { width: 13px; height: 13px; display: block; }
+.chip.locked .chip-price { display: flex; }
+.chip.can .chip-face { border-color: var(--sun); animation: ready 1.2s ease-in-out infinite; }
+@keyframes ready { 50% { box-shadow: 0 0 0 6px rgba(255,210,94,.28); } }
+.float {
+  position: absolute; top: 14%; z-index: 5; pointer-events: none; white-space: nowrap;
+  font-family: var(--font-display); font-size: clamp(1.3rem, 6cqw, 2rem); color: var(--sun);
+  text-shadow: 0 3px 0 var(--ink), 2px 2px 0 var(--ink), -2px 2px 0 var(--ink), 2px -2px 0 var(--ink), -2px -2px 0 var(--ink);
+}
+.modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(12,8,32,.8); }
+.sheet {
+  width: min(420px, 100%); max-height: 100%; overflow: auto; display: grid; gap: 12px; padding: 14px;
+  background: var(--bg-2); border: 2px solid rgba(255,246,238,.2); border-radius: 22px;
+}
+.sheet img {
+  display: block; width: 100%; height: auto; max-height: 62vh; object-fit: contain; border-radius: 14px; background: var(--bg);
+  -webkit-user-select: auto; user-select: auto; -webkit-touch-callout: default;
+}
+.sheet-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn {
+  flex: 1 1 auto; min-height: 44px; padding: 0 16px; border-radius: 14px; border: 0; cursor: pointer;
+  display: grid; place-items: center; text-align: center; text-decoration: none;
+  font-weight: 900; font-size: 1rem; background: var(--sun); color: var(--ink);
+}
+.btn.alt { background: rgba(255,255,255,.12); color: var(--paper); }
+.btn:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
+.sheet p { margin: 0; color: var(--muted); font-weight: 700; font-size: .8rem; }
+@media (prefers-reduced-motion: reduce) { .chip.can .chip-face { animation: none; } }
 </style>
 
 <div class="app">
@@ -184,10 +229,16 @@ kbd { font: 900 .72rem var(--font-body); background: rgba(29,20,54,.2); border-r
       <h1><span class="w-slap">Slap</span> <span class="w-kiss">Kiss</span> <span class="w-hug">Hug</span></h1>
       <p class="sub">Pick someone. Let it out.</p>
     </div>
+    <div class="tools">
+    <div class="coins" id="coins" role="status" aria-label="Coins"><span id="coinN">0</span></div>
+    <button class="icon-btn" id="share" type="button" aria-label="Share my moment" title="Share my moment" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
     <button class="icon-btn" id="mute" type="button" aria-label="Mute sounds" aria-pressed="false">
       <svg class="on-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.6 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       <svg class="off-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
+    </div>
   </header>
 
   <main class="stage" id="stage" data-mood="idle">
@@ -233,6 +284,18 @@ kbd { font: 900 .72rem var(--font-body); background: rgba(29,20,54,.2); border-r
   <p class="hint"><span class="hint-k">&larr; &rarr; or 1&ndash;0 pick someone &middot; S slap &middot; K kiss &middot; H hug &middot; Space repeats</span><span class="hint-t">Tap the character to repeat your last move</span></p>
 </div>
 
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Share my moment" hidden>
+  <div class="sheet">
+    <img id="momentImg" alt="Picture of your last move">
+    <div class="sheet-actions">
+      <button class="btn" id="doShare" type="button" hidden>Share</button>
+      <a class="btn" id="saveBtn" download="slap-kiss-hug.png" href="#">Save image</a>
+      <button class="btn alt" id="closeBtn" type="button">Close</button>
+    </div>
+    <p id="momentNote"></p>
+  </div>
+</div>
+
 <script>
 (() => {
 'use strict';
@@ -268,6 +331,7 @@ const AVATARS = [
   { name: 'Telemarketer', v: 'm', pitch: 1.15, skin: '#f0c29c', shade: '#d8a47c', hair: '#7a4a2e', hair2: '#b07a52', hs: 'parted', eye: '#5a3b24', brow: '#5a3320', lip: '#c27f6c', sm: 6, outfit: 'polo', o1: '#6fb3e8', o2: '#4f95cc', o3: '#ff6b4a', extra: ['headset'],
     hello: 'Hi! Have you heard about our offer?', slap: ['Sir? Are you still there?', 'This call may be recorded.', 'Please hold.'], kiss: ['I did not expect that.', 'Is that a yes?', 'Special offer: me blushing.'], hug: ['Finally, someone listens.', 'Best call today.', 'You are a keeper.'] }
 ];
+const PRICE = [0, 0, 0, 0, 25, 40, 40, 60, 60, 80];
 const WORDS = { slap: ['SMACK!', 'WHAP!', 'THWACK!', 'SLAP!'], kiss: ['MWAH!', 'SMOOCH!', 'MUAH!'], hug: ['SQUISH!', 'AWWW!', 'HUGGGG!'] };
 const LABEL = { slap: 'Slap', kiss: 'Kiss', hug: 'Hug' };
 
@@ -466,7 +530,9 @@ const snd = {
     [.78, 1.02, 1.26].forEach((x, i) => thump(c, t + x, 120 - i * 8, .28));
   }, d, av),
   squeeze: av => play((c, t) => { rustle(c, t, .25, .25); thump(c, t + .08, 90, .5); voice(c, t + .12, 'mmm', av, .22); }, 0, av),
-  blip: () => play((c, t) => tone(c, t, 'sine', 440, 660, .08, .25, .005))
+  blip: () => play((c, t) => tone(c, t, 'sine', 440, 660, .08, .25, .005)),
+  coin: () => play((c, t) => { tone(c, t, 'square', 988, 988, .07, .05, .003); tone(c, t + .07, 'square', 1319, 1319, .18, .05, .003); }, 380),
+  unlock: () => play((c, t) => { [523, 659, 784, 1047].forEach((f, i) => tone(c, t + i * .09, 'triangle', f, f, .28, .25, .01)); })
 };
 
 /* ---------- fx layer ---------- */
@@ -501,10 +567,12 @@ const bubble = $('#bubble'), wordEl = $('#word'), comboEl = $('#combo');
 const slapWrap = $('#slapWrap'), slapArm = $('#slapArm'), swoosh = $('#swoosh'), lips = $('#lips'), impact = $('#impact');
 const KEY = 'slap-kiss-hug-people';
 function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
-function save() { try { localStorage.setItem(KEY, JSON.stringify({ t: tallies, a: cur, m: muted })); } catch (e) {} }
+function save() { try { localStorage.setItem(KEY, JSON.stringify({ t: tallies, a: cur, m: muted, c: coins, u: [...unlocked] })); } catch (e) {} }
 const saved = load();
 const tallies = Object.assign({ slap: 0, kiss: 0, hug: 0 }, saved.t || {});
 muted = !!saved.m;
+let coins = +saved.c || 0;
+const unlocked = new Set(PRICE.map((p, i) => p === 0 ? i : -1).filter(i => i >= 0).concat(saved.u || []));
 let cur = 0, av = null, last = 'hug', lastAt = 0, combo = 0, comboAt = 0, flip = 1;
 let running = [], timers = new Set(), bubbleT = 0, comboT = 0;
 const hug = { on: false, t: 0, iv: 0 };
@@ -600,6 +668,7 @@ function slap(s) {
   if (!RM) anim(art, [{ transform: 'translate(0,0)' }, { transform: `translate(${-s * 7}px,3px)` }, { transform: `translate(${s * 5}px,-2px)` }, { transform: `translate(${-s * 3}px,1px)` }, { transform: 'translate(0,0)' }], { duration: 300, delay: hit, easing: 'ease-out' });
   later(() => { setMood('slap'); vib(30); burst('star', ix - s * 20, iy, 8, { kinds: ['star', 'drop', 'spark'], colors: WARM, min: 50, max: 150, s0: 14, s1: 28, d0: 500, d1: 900 }); pop(pick(WORDS.slap), '#ffd25e'); }, hit);
   later(() => say(pick(A().slap)), hit + 180);
+  later(() => grab('slap'), hit + 90);
   later(() => setMood('idle'), hit + 1200);
 }
 
@@ -619,6 +688,7 @@ function kiss(s) {
   later(() => setMood('kiss'), hit - 20);
   later(() => { vib(14); burst('heart', tx, ty - 10, 9, { up: true, colors: PINKS, s0: 18, s1: 34, d0: 1000, d1: 1700 }); pop(pick(WORDS.kiss), '#ff9fcb'); }, hit);
   later(() => say(pick(A().kiss)), hit + 200);
+  later(() => grab('kiss'), hit + 120);
   later(() => setMood('idle'), hit + 1500);
 }
 
@@ -637,6 +707,7 @@ function startHug() {
   anim(part('.sway'), [{ transform: 'rotate(-2deg)' }, { transform: 'rotate(2deg)' }], { duration: 620, delay: 780, direction: 'alternate', iterations: Infinity, easing: 'ease-in-out' });
   later(() => { setMood('hug'); pop(pick(WORDS.hug), '#8ff0cd'); vib(18); }, 330);
   later(() => say(pick(A().hug), 2000), 650);
+  later(() => grab('hug'), 1150);
   hug.iv = setInterval(() => {
     if (!hug.on) return;
     burst('heart', rnd(110, 190), rnd(200, 250), 1, { up: true, colors: HUGC, s0: 16, s1: 30, d0: 1100, d1: 1700 });
@@ -693,8 +764,162 @@ function bump(kind) {
     comboEl.animate([{ transform: 'scale(1.45) rotate(-5deg)' }, { transform: 'scale(1) rotate(-3deg)' }], { duration: 230, easing: 'cubic-bezier(.3,1.6,.5,1)' });
     comboT = setTimeout(() => { comboEl.hidden = true; }, 1700);
   }
+  award(kind);
   save();
 }
+
+/* ---------- coins, unlocks and shareable moments ---------- */
+const COIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffd25e" stroke="#2a1d4d" stroke-width="2"/><path d="M12 6v12M9 9.5c0-1.5 6-1.5 6 0s-6 1.5-6 3 6 1.5 6 0" fill="none" stroke="#b8860b" stroke-width="2" stroke-linecap="round"/></svg>';
+const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="3" fill="#fff6ee" stroke="#2a1d4d" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#fff6ee" stroke-width="2.5" stroke-linecap="round"/></svg>';
+const coinN = $('#coinN'), coinBox = $('#coins'), shareBtn = $('#share');
+function paintCoins(pulse) {
+  coinN.textContent = coins;
+  if (pulse && !RM) coinBox.animate([{ transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' });
+}
+function floatText(text) {
+  const el = document.createElement('span');
+  el.className = 'float'; el.textContent = text; el.style.left = rnd(38, 62) + '%';
+  partsEl.appendChild(el);
+  const a = el.animate([
+    { transform: 'translate(-50%,0) scale(.5)', opacity: 0 },
+    { transform: 'translate(-50%,-14px) scale(1.15)', opacity: 1, offset: .2 },
+    { transform: 'translate(-50%,-70px) scale(1)', opacity: 0 }
+  ], { duration: 1100, easing: 'ease-out' });
+  a.onfinish = () => el.remove();
+}
+function award(kind) {
+  let n = { slap: 2, kiss: 2, hug: 3 }[kind] + Math.min(Math.max(combo - 1, 0), 5);
+  const lucky = Math.random() < .1;
+  if (lucky) n += 5;
+  coins += n;
+  paintCoins(true); paintChips(); snd.coin();
+  floatText('+' + n + (lucky ? ' lucky!' : ''));
+}
+function paintChips() {
+  chips.forEach((c, i) => {
+    const lk = !unlocked.has(i);
+    c.classList.toggle('locked', lk);
+    c.classList.toggle('can', lk && coins >= PRICE[i]);
+    c.setAttribute('aria-label', lk ? `Unlock ${AVATARS[i].name} for ${PRICE[i]} coins` : 'Choose ' + AVATARS[i].name);
+  });
+}
+function choose(i) { if (unlocked.has(i)) select(i); else tryUnlock(i); }
+function step(dir) {
+  let i = cur;
+  for (let n = 0; n < AVATARS.length; n++) { i = (i + dir + AVATARS.length) % AVATARS.length; if (unlocked.has(i)) { select(i); return; } }
+}
+function tryUnlock(i) {
+  const p = PRICE[i], c = chips[i];
+  if (coins >= p) {
+    coins -= p; unlocked.add(i);
+    paintCoins(true); paintChips(); save(); actx(); snd.unlock();
+    select(i, true);
+    burst('star', 150, 150, 14, { kinds: ['star', 'spark'], colors: WARM, min: 60, max: 170, s0: 16, s1: 32, d0: 700, d1: 1200 });
+    pop('UNLOCKED!', '#ffd25e');
+    later(() => say(A().hello, 2200), 400);
+  } else {
+    if (!RM) c.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(0)' }], { duration: 300 });
+    say(`${AVATARS[i].name} costs ${p} coins. You have ${coins}.`, 2200);
+  }
+}
+
+/* snapshot of the last big moment: live SVG state is copied with its computed styles */
+const SVGNS = 'http://www.w3.org/2000/svg';
+const PROPS = ['display', 'opacity', 'transform', 'transform-origin', 'transform-box', 'fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-dashoffset', 'stroke-linecap', 'stroke-linejoin', 'visibility'];
+let moment = null;
+function inlineClone(live) {
+  const clone = live.cloneNode(true);
+  const a = [live, ...live.querySelectorAll('*')], b = [clone, ...clone.querySelectorAll('*')];
+  for (let i = a.length - 1; i >= 0; i--) {
+    const cs = getComputedStyle(a[i]), el = b[i];
+    if (i > 0 && (cs.display === 'none' || cs.opacity === '0')) { el.remove(); continue; }
+    for (const p of PROPS) el.style.setProperty(p, cs.getPropertyValue(p));
+  }
+  return clone;
+}
+function grab(kind) {
+  try {
+    const out = document.createElementNS(SVGNS, 'svg');
+    out.setAttribute('xmlns', SVGNS); out.setAttribute('viewBox', '-90 -30 480 400'); out.setAttribute('width', '960'); out.setAttribute('height', '800');
+    const a = inlineClone(av), f = inlineClone(fx);
+    [a, f].forEach(n => { n.setAttribute('x', '0'); n.setAttribute('y', '0'); n.setAttribute('width', '300'); n.setAttribute('height', '340'); n.setAttribute('overflow', 'visible'); n.style.removeProperty('display'); });
+    out.append(a, f);
+    const verb = { slap: 'got slapped', kiss: 'got kissed', hug: 'got a hug' }[kind];
+    moment = {
+      svg: new XMLSerializer().serializeToString(out), kind, n: tallies[kind],
+      cap: A().name + ' ' + verb, line: bubble.hidden ? '' : bubble.textContent,
+      word: +getComputedStyle(wordEl).opacity > .2 ? wordEl.textContent : ''
+    };
+    shareBtn.disabled = false;
+  } catch (e) { console.warn('moment', e); }
+}
+async function renderMoment() {
+  const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2e2569'); g.addColorStop(1, '#1b1540');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const glow = { slap: '255,122,82', kiss: '255,95,168', hug: '95,224,181' }[moment.kind];
+  const rg = x.createRadialGradient(540, 640, 20, 540, 640, 560);
+  rg.addColorStop(0, `rgba(${glow},.55)`); rg.addColorStop(1, `rgba(${glow},0)`);
+  x.fillStyle = rg; x.fillRect(0, 0, W, H);
+  try { await document.fonts.load('64px "Bagel Fat One"'); } catch (e) {}
+  const DISP = '"Bagel Fat One","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif', BODY = 'Nunito,"Segoe UI",system-ui,sans-serif';
+  x.font = `72px ${DISP}`;
+  const parts = [['Slap', '#ff7a52'], ['Kiss', '#ff5fa8'], ['Hug', '#5fe0b5']], gap = 22;
+  let px = (W - (parts.reduce((s, p) => s + x.measureText(p[0]).width, 0) + gap * 2)) / 2;
+  parts.forEach(p => { x.fillStyle = p[1]; x.fillText(p[0], px, 120); px += x.measureText(p[0]).width + gap; });
+  const img = new Image();
+  await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(moment.svg); });
+  x.drawImage(img, 0, 190, W, 900);
+  const rr = (X, Y, w, h, r) => { x.beginPath(); if (x.roundRect) x.roundRect(X, Y, w, h, r); else x.rect(X, Y, w, h); };
+  if (moment.line) {
+    let fs = 44; x.font = `800 ${fs}px ${BODY}`;
+    while (x.measureText(moment.line).width > 620 && fs > 28) { fs -= 2; x.font = `800 ${fs}px ${BODY}`; }
+    const w = x.measureText(moment.line).width + 56, h = fs + 40, bx = W - 40 - w, by = 205;
+    x.fillStyle = '#fff6ee'; x.strokeStyle = '#1d1436'; x.lineWidth = 6; rr(bx, by, w, h, 28); x.fill(); x.stroke();
+    x.fillStyle = '#1d1436'; x.textAlign = 'left'; x.fillText(moment.line, bx + 28, by + h / 2 + fs * .35);
+  }
+  if (moment.word) {
+    x.save(); x.translate(540, 390); x.rotate(-.08); x.font = `150px ${DISP}`; x.textAlign = 'center';
+    x.lineJoin = 'round'; x.lineWidth = 22; x.strokeStyle = '#1d1436'; x.strokeText(moment.word, 0, 0);
+    x.fillStyle = '#ffd25e'; x.fillText(moment.word, 0, 0); x.restore();
+  }
+  const noun = { slap: 'slaps', kiss: 'kisses', hug: 'hugs' }[moment.kind];
+  x.textAlign = 'center'; x.fillStyle = '#fff6ee'; x.font = `64px ${DISP}`; x.fillText(moment.cap, 540, 1175);
+  x.fillStyle = '#b4abe3'; x.font = `800 38px ${BODY}`; x.fillText(`${moment.n} ${noun} and counting`, 540, 1235);
+  x.fillStyle = '#ffd25e'; x.font = `800 32px ${BODY}`;
+  x.fillText(location.protocol.indexOf('http') === 0 ? 'Play it: ' + (location.host + location.pathname).replace(/index\.html$/, '') : 'Slap Kiss Hug', 540, 1300);
+  return new Promise(r => c.toBlob(r, 'image/png'));
+}
+const modal = $('#modal'), mImg = $('#momentImg'), saveBtn = $('#saveBtn'), doShare = $('#doShare'), mNote = $('#momentNote'), closeBtn = $('#closeBtn');
+let mUrl = '', mBlob = null, lastFocus = null;
+async function openMoment() {
+  if (!moment) return;
+  lastFocus = document.activeElement;
+  mNote.textContent = 'Making your picture...';
+  mImg.removeAttribute('src'); doShare.hidden = true; modal.hidden = false; closeBtn.focus();
+  try {
+    mBlob = await renderMoment();
+    if (mUrl) URL.revokeObjectURL(mUrl);
+    mUrl = URL.createObjectURL(mBlob);
+    mImg.src = mUrl; saveBtn.href = mUrl;
+    doShare.hidden = !navigator.share;
+    mNote.textContent = 'If Save does not start, press and hold the picture on a phone, or right-click it on a computer.';
+  } catch (e) { console.warn('render', e); mNote.textContent = 'Sorry, this browser could not make the picture.'; }
+}
+function closeMoment() { modal.hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+shareBtn.addEventListener('click', openMoment);
+closeBtn.addEventListener('click', closeMoment);
+modal.addEventListener('click', e => { if (e.target === modal) closeMoment(); });
+doShare.addEventListener('click', async () => {
+  if (!mBlob || !moment) return;
+  const data = { title: 'Slap Kiss Hug', text: moment.cap + '. Come try it!' };
+  try {
+    const file = new File([mBlob], 'slap-kiss-hug.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ ...data, files: [file] });
+    else await navigator.share({ ...data, url: location.href });
+  } catch (e) {}
+});
 
 /* ---------- picker ---------- */
 const row = $('#pickerRow'), picker = $('#picker');
@@ -702,8 +927,8 @@ const chips = AVATARS.map((a, i) => {
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'chip';
   b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', 'Choose ' + a.name);
-  b.innerHTML = `<span class="chip-face">${avatarSVG(a, true)}</span><span class="chip-name">${a.name}</span>`;
-  b.addEventListener('click', () => select(i));
+  b.innerHTML = `<span class="chip-face">${avatarSVG(a, true)}<span class="chip-lock" aria-hidden="true">${LOCK}</span></span><span class="chip-name">${a.name}</span><span class="chip-price">${COIN}${PRICE[i]}</span>`;
+  b.addEventListener('click', () => choose(i));
   row.appendChild(b);
   return b;
 });
@@ -735,12 +960,14 @@ addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key.toLowerCase();
   const onButton = e.target.closest && e.target.closest('button');
-  if (k === 's') act('slap');
+  if (k === 'escape') { if (!modal.hidden) closeMoment(); else return; }
+  else if (!modal.hidden) return;
+  else if (k === 's') act('slap');
   else if (k === 'k') act('kiss');
   else if (k === 'h') act('hug');
-  else if (k === 'arrowleft') select(cur - 1);
-  else if (k === 'arrowright') select(cur + 1);
-  else if (/^[0-9]$/.test(k)) select(k === '0' ? 9 : +k - 1);
+  else if (k === 'arrowleft') step(-1);
+  else if (k === 'arrowright') step(1);
+  else if (/^[0-9]$/.test(k)) choose(k === '0' ? 9 : +k - 1);
   else if ((k === ' ' || k === 'enter') && !onButton) act(last);
   else return;
   e.preventDefault();
@@ -749,7 +976,10 @@ addEventListener('keydown', e => {
 /* ---------- init ---------- */
 Object.keys(tallies).forEach(k => { $('#t-' + k).textContent = tallies[k]; });
 paintMute();
-select(Math.min(Math.max(+saved.a || 0, 0), AVATARS.length - 1), true);
+const startI = Math.min(Math.max(+saved.a || 0, 0), AVATARS.length - 1);
+coinBox.insertAdjacentHTML('afterbegin', COIN);
+paintCoins(); paintChips();
+select(unlocked.has(startI) ? startI : 0, true);
 later(() => say(A().hello, 2400), 500);
 })();
 </script>
